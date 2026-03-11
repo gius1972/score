@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Volleyball Score Controller</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+body{
+  font-family:Arial;
+  background:#111;
+  color:white;
+  text-align:center;
+}
+.container{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  margin-top:40px;
+}
+.team{
+  background:#222;
+  padding:20px;
+  border-radius:10px;
+  width:220px;
+}
+button{
+  font-size:20px;
+  padding:10px 15px;
+  margin:5px;
+}
+input{
+  font-size:18px;
+  width:180px;
+  margin-bottom:10px;
+}
+.score{
+  font-size:40px;
+  margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Controllo Punteggio Pallavolo</h2>
+
+<label>Room ID: </label>
+<input id="room" value="volley">
+<button onclick="connect()">Connetti</button>
+
+<div class="container">
+
+<div class="team">
+<input id="nameA" value="Squadra A"><br>
+<div class="score" id="scoreA">0</div>
+<button onclick="add('A')">+1</button>
+<button onclick="sub('A')">-1</button>
+<br><br>
+Set: <span id="setA">0</span><br>
+<button onclick="addSet('A')">+ Set</button>
+</div>
+
+<div class="team">
+<input id="nameB" value="Squadra B"><br>
+<div class="score" id="scoreB">0</div>
+<button onclick="add('B')">+1</button>
+<button onclick="sub('B')">-1</button>
+<br><br>
+Set: <span id="setB">0</span><br>
+<button onclick="addSet('B')">+ Set</button>
+</div>
+
+</div>
+
+<script>
+
+let scoreA=0;
+let scoreB=0;
+let setA=0;
+let setB=0;
+
+let conn;
+
+function connect(){
+
+  const room=document.getElementById("room").value;
+  const peer=new Peer();
+
+  peer.on('open', id=>{
+     conn=peer.connect("overlay-"+room);
+  });
+}
+
+function send(){
+  if(!conn) return;
+
+  conn.send({
+    scoreA,
+    scoreB,
+    setA,
+    setB,
+    nameA:document.getElementById("nameA").value,
+    nameB:document.getElementById("nameB").value
+  });
+}
+
+function add(t){
+ if(t=="A") scoreA++;
+ if(t=="B") scoreB++;
+ update();
+}
+
+function sub(t){
+ if(t=="A") scoreA--;
+ if(t=="B") scoreB--;
+ update();
+}
+
+function addSet(t){
+ if(t=="A") setA++;
+ if(t=="B") setB++;
+ update();
+}
+
+function update(){
+ document.getElementById("scoreA").innerText=scoreA;
+ document.getElementById("scoreB").innerText=scoreB;
+ document.getElementById("setA").innerText=setA;
+ document.getElementById("setB").innerText=setB;
+ send();
+}
+
+</script>
+
+</body>
+</html>
